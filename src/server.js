@@ -252,3 +252,5 @@ app.get('/:code', (req, res) => {
 app.listen(PORT, () => {
   console.log(`URL shortener running at ${BASE_URL}`);
 });
+
+module.exports = app;
