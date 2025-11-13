@@ -1,0 +1,32 @@
+:root{--bg:#0f1220;--card:#171a2b;--text:#e7e8ee;--muted:#9aa0b4;--accent:#6ae3ff;--danger:#ff6b6b;--input:#0e1228;--border:#202646}
+[data-theme="light"]{--bg:#f6f8ff;--card:#ffffff;--text:#0f1220;--muted:#4b5575;--accent:#2457ff;--danger:#e02222;--input:#ffffff;--border:#e5e8f5}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#0b1022);color:var(--text)}
+.container{max-width:980px;margin:0 auto;padding:1.25rem}
+.site-header,.site-footer{border-bottom:1px solid #1f2340}
+.site-footer{border-top:1px solid #1f2340;border-bottom:none;margin-top:2rem;padding:1rem 0;color:var(--muted)}
+.brand{color:var(--text);text-decoration:none;font-weight:700}
+header nav a{color:var(--muted);margin-left:1rem;text-decoration:none}
+h1,h3,h4{margin:0 0 .75rem 0}
+section{margin-top:1rem}
+.card{background:var(--card);padding:1rem;border-radius:.75rem;border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.15);margin: .75rem 0}
+label{display:block;margin:.25rem 0 .25rem;color:var(--muted)}
+input,button{font:inherit}
+input[type=text],input[type=url],input[type=password],input[type=datetime-local],textarea{width:100%;padding:.65rem .7rem;border-radius:.5rem;border:1px solid var(--border);background:var(--input);color:var(--text)}
+button{background:linear-gradient(180deg,#2a6fff,#1a50ff);color:white;border:none;padding:.7rem 1rem;border-radius:.5rem;cursor:pointer}
+button.danger{background:linear-gradient(180deg,#ff6b6b,#e65252)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.linklike{background:transparent;border:none;color:var(--muted);cursor:pointer}
+.muted{color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:1.25rem;align-items:center}
+.badges{display:flex;gap:.5rem;flex-wrap:wrap}
+.badge{border:1px solid var(--border);padding:.2rem .5rem;border-radius:999px;font-size:.85rem;color:var(--muted)}
+.section{margin-top:2rem}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.kpi{background:var(--card);border:1px solid var(--border);padding:1rem;border-radius:.75rem}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.checkbox{display:flex;align-items:center;gap:.5rem;margin-top:1.8rem}
+.error{color:var(--danger)}
+ul{margin:0;padding-left:1.25rem}

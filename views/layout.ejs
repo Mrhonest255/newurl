@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= (typeof title !== 'undefined' ? title : 'Ultra Short') %></title>
+  <meta name="description" content="Advanced URL shortener with QR, analytics, and password protection." />
+  <meta property="og:title" content="Ultra Short - Advanced URL Shortener" />
+  <meta property="og:description" content="Shorten links with custom aliases, QR, analytics, expiry, and more." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="<%= (typeof baseUrl !== 'undefined' ? baseUrl : '') %>" />
+  <link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/public/style.css" />
+  <script>
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+    } catch {}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="/">Ultra Short</a>
+      <nav>
+        <a href="/admin">Admin</a>
+        <a href="/s/demo" title="Preview page demo">Preview</a>
+        <button id="themeToggle" class="linklike" type="button">Toggle Theme</button>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <%- body %>
+  </main>
+  <footer class="site-footer">
+    <div class="container">Made with ❤️ for fast links.</div>
+  </footer>
+  <script src="/public/app.js"></script>
+</body>
+</html>

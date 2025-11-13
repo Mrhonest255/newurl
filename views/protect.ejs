@@ -1,0 +1,9 @@
+<section>
+  <h1>Protected Link</h1>
+  <p>This short link is password protected. Enter the password to proceed.</p>
+  <form method="post" action="/p/<%= code %>" class="card">
+    <label>Password</label>
+    <input type="password" name="password" required />
+    <button type="submit">Unlock</button>
+  </form>
+</section>

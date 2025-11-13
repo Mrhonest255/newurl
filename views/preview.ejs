@@ -1,0 +1,38 @@
+<section>
+  <h1>Link Preview</h1>
+  <% if (!link) { %>
+    <div class="card">
+      <p class="error">Not found.</p>
+    </div>
+  <% } else { %>
+    <div class="card">
+      <p><strong>Short:</strong> <a href="<%= shortUrl %>" target="_blank"><%= shortUrl %></a> <button class="btn-ghost" onclick="copyText('<%= shortUrl %>')">Copy</button></p>
+      <p><strong>Target:</strong> <a href="<%= link.url %>" target="_blank"><%= link.url %></a></p>
+      <p><strong>Status:</strong> <%= link.disabled ? 'disabled' : 'active' %> <%= link.singleUse ? '(single-use)' : '' %></p>
+      <p><strong>Created:</strong> <%= new Date(link.createdAt).toLocaleString() %></p>
+      <p><strong>Expires:</strong> <%= link.expireAt ? new Date(link.expireAt).toLocaleString() : 'never' %></p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>QR</h3>
+        <img alt="QR" src="/api/qrcode/<%= link.code %>" width="256" height="256" />
+        <div style="margin-top:.5rem">
+          <a class="btn-ghost" download="<%= link.code %>.png" href="/api/qrcode/<%= link.code %>">Download QR</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Stats</h3>
+        <p><strong>Total clicks:</strong> <%= stats.totalClicks %></p>
+        <p><strong>Unique visitors:</strong> <%= stats.uniqueVisitors %></p>
+        <details>
+          <summary>Recent clicks</summary>
+          <ul>
+            <% (stats.recent || []).forEach(c => { %>
+              <li><%= new Date(c.ts).toLocaleString() %> — <%= c.referrer || 'direct' %></li>
+            <% }) %>
+          </ul>
+        </details>
+      </div>
+    </div>
+  <% } %>
+</section>

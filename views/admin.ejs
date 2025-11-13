@@ -1,0 +1,67 @@
+<section>
+  <h1>Admin</h1>
+  <% if (!key) { %>
+    <p>Provide your admin key as a query parameter: <code>?key=YOUR_KEY</code></p>
+  <% } %>
+  <form method="get" action="/admin" class="card">
+    <input type="hidden" name="key" value="<%= key || '' %>" />
+    <label>Lookup code</label>
+    <input type="text" name="code" value="<%= code || '' %>" placeholder="enter short code" />
+    <button type="submit">Load</button>
+  </form>
+
+  <div class="grid-2">
+    <div>
+      <h3>Recent Links</h3>
+      <div class="card">
+        <ul>
+          <% (recent || []).forEach(l => { %>
+            <li>
+              <code><%= l.code %></code> →
+              <a href="<%= baseUrl %>/<%= l.code %>" target="_blank"><%= baseUrl %>/<%= l.code %></a>
+              <a class="btn-ghost" style="margin-left:.5rem" href="/s/<%= l.code %>" target="_blank">Preview</a>
+              <button class="btn-ghost" onclick="copyText('<%= baseUrl %>/<%= l.code %>')">Copy</button>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <% if (link) { %>
+        <h3>Link: <code><%= link.code %></code></h3>
+        <div class="card">
+          <p><strong>Target:</strong> <a href="<%= link.url %>" target="_blank"><%= link.url %></a></p>
+          <p><strong>Status:</strong> <%= link.disabled ? 'disabled' : 'active' %> <%= link.singleUse ? '(single-use)' : '' %></p>
+          <p><strong>Created:</strong> <%= new Date(link.createdAt).toLocaleString() %></p>
+          <p><strong>Expires:</strong> <%= link.expireAt ? new Date(link.expireAt).toLocaleString() : 'never' %></p>
+        </div>
+        <div class="card">
+          <h4>Stats</h4>
+          <p><strong>Total clicks:</strong> <%= stats?.totalClicks || 0 %></p>
+          <p><strong>Unique visitors:</strong> <%= stats?.uniqueVisitors || 0 %></p>
+          <details>
+            <summary>Recent clicks</summary>
+            <ul>
+              <% (stats?.recent || []).forEach(c => { %>
+                <li><%= new Date(c.ts).toLocaleString() %> — <%= c.referrer || 'direct' %></li>
+              <% }) %>
+            </ul>
+          </details>
+        </div>
+        <div class="card">
+          <form method="post" action="/admin/disable">
+            <input type="hidden" name="code" value="<%= link.code %>" />
+            <input type="hidden" name="key" value="<%= key || '' %>" />
+            <input type="hidden" name="disabled" value="<%= link.disabled ? 0 : 1 %>" />
+            <button type="submit"><%= link.disabled ? 'Enable' : 'Disable' %> Link</button>
+          </form>
+          <form method="post" action="/admin/delete" onsubmit="return confirm('Delete this link permanently?');" style="margin-top: .5rem;">
+            <input type="hidden" name="code" value="<%= link.code %>" />
+            <input type="hidden" name="key" value="<%= key || '' %>" />
+            <button class="danger" type="submit">Delete Link</button>
+          </form>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>

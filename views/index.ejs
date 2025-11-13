@@ -1,0 +1,131 @@
+<section class="hero">
+  <div>
+    <h1>Short links that do more</h1>
+    <p class="muted">Custom aliases, QR codes, analytics, passwords, and expiry — all in one fast tool.</p>
+    <div class="badges">
+      <span class="badge">No signup</span>
+      <span class="badge">Privacy-friendly</span>
+      <span class="badge">Lightning fast</span>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="muted">QR Codes</div><div><strong>Built-in</strong></div></div>
+    <div class="kpi"><div class="muted">Passwords</div><div><strong>Yes</strong></div></div>
+    <div class="kpi"><div class="muted">Analytics</div><div><strong>Clicks + Unique</strong></div></div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>Shorten a URL</h2>
+  <form id="shorten-form" class="card">
+    <label>Long URL</label>
+    <input type="url" name="url" placeholder="https://example.com/very/long/path" required />
+
+    <div class="grid-2">
+      <div>
+        <label>Custom alias (optional)</label>
+        <input type="text" name="alias" placeholder="e.g. launch2025" />
+        <small id="aliasHint" class="muted"></small>
+      </div>
+      <div>
+        <label>Password (optional)</label>
+        <input type="password" name="password" placeholder="Protect with a password" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Expiration (optional)</label>
+        <div class="grid-2">
+          <select id="expiryPreset">
+            <option value="">No expiry</option>
+            <option value="1d">In 1 day</option>
+            <option value="7d">In 7 days</option>
+            <option value="30d">In 30 days</option>
+          </select>
+          <input type="datetime-local" name="expireAt" />
+        </div>
+      </div>
+      <div class="checkbox">
+        <input type="checkbox" id="singleUse" name="singleUse" />
+        <label for="singleUse">Single-use link</label>
+      </div>
+    </div>
+
+    <button type="submit">Create short link</button>
+  </form>
+
+  <div id="result" class="card" style="display:none"></div>
+</section>
+
+<section class="section">
+  <h2>Recent Links</h2>
+  <div class="card">
+    <ul id="recentList"></ul>
+  </div>
+</section>
+
+<script>
+  const baseUrl = '<%- baseUrl %>';
+  const form = document.getElementById('shorten-form');
+  const result = document.getElementById('result');
+  const expiryPreset = document.getElementById('expiryPreset');
+  const expireField = form.querySelector('input[name="expireAt"]');
+  expiryPreset.addEventListener('change', () => {
+    const v = expiryPreset.value;
+    if (!v){ expireField.value = ''; return; }
+    const now = new Date();
+    if (v === '1d') now.setDate(now.getDate() + 1);
+    if (v === '7d') now.setDate(now.getDate() + 7);
+    if (v === '30d') now.setDate(now.getDate() + 30);
+    expireField.value = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const body = Object.fromEntries(data.entries());
+    if (body.expireAt) {
+      const dt = new Date(body.expireAt);
+      if (!isNaN(dt.getTime())) body.expireAt = dt.getTime();
+    }
+    body.singleUse = !!form.querySelector('[name="singleUse"]').checked;
+    const res = await fetch('/api/shorten', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      result.style.display = 'block';
+      result.innerHTML = `<p class="error">${json.error || 'Error creating link'}</p>`;
+      return;
+    }
+    result.style.display = 'block';
+    result.dataset.short = json.shortUrl;
+    result.innerHTML = `
+      <h3>Your short link</h3>
+      <p><a href="${json.shortUrl}" target="_blank">${json.shortUrl}</a></p>
+      <div class="badges"><span class="badge">Code: ${json.code}</span><a class="badge" href="/s/${json.code}" target="_blank">Preview</a></div>
+      <div style="display:flex;gap:.5rem;margin-top:.5rem">
+        <button id="copy" class="btn-ghost">Copy</button>
+        <a class="btn-ghost" download="${json.code}.png" href="/api/qrcode/${json.code}">Download QR</a>
+      </div>
+      <div class="grid-2" style="margin-top:1rem">
+        <div>
+          <h4>QR Code</h4>
+          <img alt="QR code" src="/api/qrcode/${json.code}" width="256" height="256" />
+        </div>
+        <div>
+          <h4>Stats</h4>
+          <code>/api/stats/${json.code}</code>
+          <h4 style="margin-top:1rem">Admin</h4>
+          <a href="${json.admin}" target="_blank">Manage this link</a>
+        </div>
+      </div>
+    `;
+    document.getElementById('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(json.shortUrl); alert('Copied!'); } catch {}
+    };
+    if (window.addRecent) { window.addRecent({ shortUrl: json.shortUrl }); }
+  });
+</script>
