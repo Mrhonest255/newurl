@@ -14,7 +14,41 @@
   }
 
   // Clipboard helper
-  window.copyText = async (t) => { try { await navigator.clipboard.writeText(t); alert('Copied'); } catch(e) { console.error(e); } };
+  window.copyText = async (t) => { 
+    try { 
+      await navigator.clipboard.writeText(t); 
+      showToast('Copied to clipboard!');
+    } catch(e) { 
+      console.error(e); 
+      alert('Copied: ' + t);
+    } 
+  };
+
+  // Toast notifications
+  function showToast(msg) {
+    const toast = document.createElement('div');
+    toast.textContent = msg;
+    toast.style.cssText = `
+      position:fixed;bottom:2rem;right:2rem;z-index:9999;
+      background:linear-gradient(135deg,rgba(106,227,255,0.9),rgba(139,92,246,0.9));
+      color:white;padding:1rem 1.5rem;border-radius:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.3);
+      font-weight:600;animation:slideIn 0.3s ease;
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.style.animation = 'slideOut 0.3s ease';
+      setTimeout(() => toast.remove(), 300);
+    }, 2500);
+  }
+
+  // Add toast animations
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes slideIn { from{transform:translateX(400px);opacity:0} to{transform:translateX(0);opacity:1} }
+    @keyframes slideOut { from{transform:translateX(0);opacity:1} to{transform:translateX(400px);opacity:0} }
+  `;
+  document.head.appendChild(style);
 
   // Recent links persisted locally
   function addRecent(item){
@@ -54,17 +88,39 @@
         try{
           const res = await fetch(`/api/check/${encodeURIComponent(v)}`);
           const j = await res.json();
-          if (j.valid && j.available){ aliasHint.textContent = 'Available'; aliasHint.style.color = '#45d483'; }
-          else if (!j.valid){ aliasHint.textContent = 'Invalid alias'; aliasHint.style.color = '#e02222'; }
-          else { aliasHint.textContent = 'Taken'; aliasHint.style.color = '#e0a322'; }
+          if (j.valid && j.available){ aliasHint.textContent = '✓ Available'; aliasHint.style.color = '#45d483'; }
+          else if (!j.valid){ aliasHint.textContent = '✗ Invalid alias'; aliasHint.style.color = '#e02222'; }
+          else { aliasHint.textContent = '⚠ Taken'; aliasHint.style.color = '#e0a322'; }
         }catch{}
       }, 300);
     });
   }
+
+  // Card hover effect (mouse tracking)
+  $$('.card').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      card.style.setProperty('--mouse-x', `${x}%`);
+      card.style.setProperty('--mouse-y', `${y}%`);
+    });
+  });
 
   // Enhance result section if present
   const result = document.getElementById('result');
   if (result && result.dataset.short){
     addRecent({ shortUrl: result.dataset.short });
   }
+
+  // Parallax effect on scroll
+  window.addEventListener('scroll', () => {
+    const scrolled = window.pageYOffset;
+    const hero = $('.hero');
+    if (hero) {
+      hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+      hero.style.opacity = 1 - (scrolled / 600);
+    }
+  });
 })();
+
